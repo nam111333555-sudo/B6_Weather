@@ -1,0 +1,370 @@
+@model WeatherApp.Models.WeatherViewModel
+@{
+    ViewData["Title"] = "Dự Báo Thời Tiết";
+    bool hasData = Model != null && !string.IsNullOrEmpty(Model.LocationName);
+    bool hasError = Model != null && !string.IsNullOrEmpty(Model.ErrorMessage);
+}
+
+<div class="weather-page">
+    <!-- Search Section -->
+    <div class="search-section">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h1 class="display-4 fw-bold text-white">
+                    <i class="bi bi-cloud-sun-fill me-3"></i>Dự Báo Thời Tiết
+                </h1>
+                <p class="text-white-50 fs-5">Nhập tên thành phố hoặc tọa độ (vd: 21.03,105.83)</p>
+            </div>
+
+            <form method="post" id="searchForm" class="search-form" autocomplete="off">
+                @Html.AntiForgeryToken()
+                <div class="search-wrapper">
+                    <div class="input-group input-group-lg search-box shadow-lg">
+                        <span class="input-group-text bg-white border-0">
+                            <i class="bi bi-search text-primary fs-5" id="searchIcon"></i>
+                        </span>
+                        <input type="text" name="query" id="searchInput" class="form-control border-0 fs-5"
+                               placeholder="Hà Nội, Tokyo, New York, 21.03,105.83..."
+                               value="@Model?.SearchQuery"
+                               autocomplete="off" spellcheck="false" />
+                        <button type="submit" class="btn btn-primary px-4 fw-semibold" id="searchBtn">
+                            <i class="bi bi-send-fill me-2"></i>Tìm kiếm
+                        </button>
+                    </div>
+                    <!-- Autocomplete Dropdown -->
+                    <ul id="autocompleteList" class="autocomplete-dropdown d-none" role="listbox">
+                    </ul>
+                </div>
+            </form>
+
+            <!-- Quick search buttons -->
+            <div class="quick-cities mt-3 text-center">
+                @foreach (var city in new[] { "Hà Nội", "Hồ Chí Minh", "Đà Nẵng", "Tokyo", "London", "New York" })
+                {
+                    <form method="post" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="query" value="@city" />
+                        <button type="submit" class="btn btn-outline-light btn-sm rounded-pill me-2 mb-2">@city</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Error -->
+    @if (hasError)
+    {
+        <div class="container mt-4">
+            <div class="alert alert-danger alert-dismissible d-flex align-items-center shadow" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+                <div><strong>Lỗi:</strong> @Model!.ErrorMessage</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    }
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="container mt-4">
+            <div class="alert alert-warning d-flex align-items-center shadow" role="alert">
+                <i class="bi bi-info-circle-fill fs-4 me-3"></i>
+                <div>@ViewBag.Error</div>
+            </div>
+        </div>
+    }
+
+    <!-- Weather Data -->
+    @if (hasData)
+    {
+        <div class="container mt-4 pb-5">
+            <div class="row g-4 mb-4">
+                <!-- Current Weather -->
+                <div class="col-lg-6">
+                    <div class="card current-weather-card shadow-lg border-0 h-100">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h2 class="fw-bold mb-1 text-white">@Model!.LocationName</h2>
+                                    <p class="text-white-50 mb-0">
+                                        <i class="bi bi-geo-alt-fill me-1"></i>@Model.Region@(!string.IsNullOrEmpty(Model.Region) ? ", " : "")@Model.Country
+                                    </p>
+                                    <p class="text-white-50 small mt-1">
+                                        <i class="bi bi-clock me-1"></i>@Model.LocalTime
+                                    </p>
+                                </div>
+                                <img src="@Model.ConditionIcon" alt="@Model.Condition" class="weather-icon-lg" />
+                            </div>
+                            <div class="d-flex align-items-end mt-3">
+                                <span class="temp-display text-white">@Model.TempC.ToString("0")°</span>
+                                <span class="text-white fs-3 mb-3">C</span>
+                            </div>
+                            <p class="text-white fs-5 fw-semibold mb-0">@Model.Condition</p>
+                            <p class="text-white-50">Cảm giác như @Model.FeelsLikeC.ToString("0")°C</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Details -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-lg h-100">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-3 text-primary">
+                                <i class="bi bi-info-circle me-2"></i>Chi Tiết Thời Tiết
+                            </h5>
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <div class="detail-item">
+                                        <div class="detail-icon bg-primary-subtle">
+                                            <i class="bi bi-droplet-fill text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-muted small">Độ ẩm</div>
+                                            <div class="fw-bold fs-5">@Model.Humidity%</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="detail-item">
+                                        <div class="detail-icon bg-success-subtle">
+                                            <i class="bi bi-wind text-success"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-muted small">Tốc độ gió</div>
+                                            <div class="fw-bold fs-5">@Model.WindKph.ToString("0") km/h</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="detail-item">
+                                        <div class="detail-icon bg-warning-subtle">
+                                            <i class="bi bi-compass text-warning"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-muted small">Hướng gió</div>
+                                            <div class="fw-bold fs-5">@Model.WindDir</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="detail-item">
+                                        <div class="detail-icon bg-info-subtle">
+                                            <i class="bi bi-eye-fill text-info"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-muted small">Tầm nhìn</div>
+                                            <div class="fw-bold fs-5">@Model.VisibilityKm.ToString("0") km</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="detail-item">
+                                        <div class="detail-icon bg-danger-subtle">
+                                            <i class="bi bi-sun-fill text-danger"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-muted small">Chỉ số UV</div>
+                                            <div class="fw-bold fs-5">@Model.Uv</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="detail-item">
+                                        <div class="detail-icon bg-secondary-subtle">
+                                            <i class="bi bi-thermometer-half text-secondary"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-muted small">Cảm giác như</div>
+                                            <div class="fw-bold fs-5">@Model.FeelsLikeC.ToString("0")°C</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forecast -->
+            @if (Model.Forecast.Any())
+            {
+                <div class="card border-0 shadow-lg">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-4 text-primary">
+                            <i class="bi bi-calendar3 me-2"></i>Dự Báo @Model.Forecast.Count Ngày Tới
+                        </h5>
+                        <div class="row g-3">
+                            @foreach (var day in Model.Forecast)
+                            {
+                                <div class="col-lg col-md-4 col-sm-6">
+                                    <div class="forecast-card text-center p-3 rounded-3 h-100">
+                                        <div class="fw-semibold text-primary mb-1">@day.DayName</div>
+                                        <div class="text-muted small mb-2">@day.Date</div>
+                                        <img src="@day.ConditionIcon" alt="@day.Condition" class="weather-icon-md mb-2" />
+                                        <div class="fw-semibold small mb-2">@day.Condition</div>
+                                        <div class="d-flex justify-content-center gap-2 mb-2">
+                                            <span class="badge bg-danger rounded-pill">@day.MaxTempC.ToString("0")°C</span>
+                                            <span class="badge bg-primary rounded-pill">@day.MinTempC.ToString("0")°C</span>
+                                        </div>
+                                        <div class="small text-muted">
+                                            <i class="bi bi-droplet text-primary me-1"></i>@day.AvgHumidity%
+                                            <span class="mx-1">|</span>
+                                            <i class="bi bi-cloud-rain text-info me-1"></i>@day.ChanceOfRain%
+                                        </div>
+                                        <div class="small text-muted mt-1">
+                                            <i class="bi bi-wind me-1"></i>@day.MaxWindKph.ToString("0") km/h
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else if (!hasError && string.IsNullOrEmpty(Model?.SearchQuery))
+    {
+        <div class="container text-center mt-5 pt-4">
+            <i class="bi bi-cloud-sun display-1 text-white opacity-75"></i>
+            <h3 class="text-white fw-light mt-3">Hãy tìm kiếm thành phố để xem dự báo thời tiết</h3>
+            <p class="text-white-50">Hỗ trợ tên thành phố, tên quốc gia hoặc tọa độ GPS</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+(function () {
+    const input = document.getElementById('searchInput');
+    const list = document.getElementById('autocompleteList');
+    const form = document.getElementById('searchForm');
+    const searchBtn = document.getElementById('searchBtn');
+    let debounceTimer = null;
+    let activeIndex = -1;
+    let currentResults = [];
+
+    // Debounced fetch
+    input.addEventListener('input', function () {
+        const q = this.value.trim();
+        clearTimeout(debounceTimer);
+        activeIndex = -1;
+
+        if (q.length < 2) { closeDropdown(); return; }
+
+        debounceTimer = setTimeout(() => fetchSuggestions(q), 300);
+    });
+
+    async function fetchSuggestions(q) {
+        try {
+            const res = await fetch(`/Home/SearchCities?q=${encodeURIComponent(q)}`);
+            if (!res.ok) return;
+            currentResults = await res.json();
+            renderDropdown(currentResults, q);
+        } catch {
+            closeDropdown();
+        }
+    }
+
+    function renderDropdown(results, q) {
+        list.innerHTML = '';
+        if (!results.length) { closeDropdown(); return; }
+
+        results.forEach((city, i) => {
+            const li = document.createElement('li');
+            li.className = 'autocomplete-item';
+            li.setAttribute('role', 'option');
+            li.setAttribute('data-index', i);
+
+            const highlighted = highlightMatch(city.name, q);
+            li.innerHTML = `
+                <span class="autocomplete-icon"><i class="bi bi-geo-alt text-primary"></i></span>
+                <span class="autocomplete-text">
+                    <span class="autocomplete-name">${highlighted}</span>
+                    <span class="autocomplete-sub">${escHtml(city.region ? city.region + ', ' + city.country : city.country)}</span>
+                </span>`;
+
+            li.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                selectCity(city);
+            });
+
+            list.appendChild(li);
+        });
+
+        list.classList.remove('d-none');
+        activeIndex = -1;
+    }
+
+    function selectCity(city) {
+        input.value = city.name + ', ' + city.country;
+        closeDropdown();
+        form.submit();
+    }
+
+    function closeDropdown() {
+        list.classList.add('d-none');
+        list.innerHTML = '';
+        activeIndex = -1;
+        currentResults = [];
+    }
+
+    // Keyboard navigation
+    input.addEventListener('keydown', function (e) {
+        const items = list.querySelectorAll('.autocomplete-item');
+        if (!items.length) return;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeIndex = Math.min(activeIndex + 1, items.length - 1);
+            updateActive(items);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeIndex = Math.max(activeIndex - 1, -1);
+            updateActive(items);
+        } else if (e.key === 'Enter' && activeIndex >= 0) {
+            e.preventDefault();
+            selectCity(currentResults[activeIndex]);
+        } else if (e.key === 'Escape') {
+            closeDropdown();
+        }
+    });
+
+    function updateActive(items) {
+        items.forEach((el, i) => {
+            el.classList.toggle('active', i === activeIndex);
+        });
+        if (activeIndex >= 0) {
+            items[activeIndex].scrollIntoView({ block: 'nearest' });
+            input.value = currentResults[activeIndex].name + ', ' + currentResults[activeIndex].country;
+        }
+    }
+
+    // Close on outside click
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.search-wrapper')) closeDropdown();
+    });
+
+    // Submit button loading state
+    form.addEventListener('submit', function () {
+        closeDropdown();
+        searchBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang tải...';
+        searchBtn.disabled = true;
+    });
+
+    // Helpers
+    function highlightMatch(text, query) {
+        const esc = escHtml(text);
+        const re = new RegExp(`(${escRegex(query)})`, 'gi');
+        return esc.replace(re, '<mark>$1</mark>');
+    }
+
+    function escHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function escRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+})();
+</script>
+}

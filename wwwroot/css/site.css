@@ -1,0 +1,200 @@
+html {
+    font-size: 16px;
+    height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* Background gradient */
+.weather-bg {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 70%, #533483 100%);
+    min-height: 100vh;
+}
+
+.page-wrapper {
+    min-height: 100vh;
+}
+
+/* Search section */
+.search-section {
+    padding: 3rem 0 2rem;
+}
+
+.search-box {
+    border-radius: 50px;
+    overflow: hidden;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.search-box .form-control {
+    padding: 0.75rem 1rem;
+}
+
+.search-box .form-control:focus {
+    box-shadow: none;
+}
+
+.search-box .btn {
+    border-radius: 0 50px 50px 0;
+    padding: 0.75rem 1.5rem;
+}
+
+.search-box .input-group-text {
+    border-radius: 50px 0 0 50px;
+    padding: 0.75rem 1.25rem;
+}
+
+/* Current weather card */
+.current-weather-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    min-height: 280px;
+}
+
+.temp-display {
+    font-size: 6rem;
+    font-weight: 300;
+    line-height: 1;
+    margin-right: 0.25rem;
+}
+
+.weather-icon-lg {
+    width: 80px;
+    height: 80px;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+}
+
+.weather-icon-md {
+    width: 56px;
+    height: 56px;
+}
+
+/* Detail items */
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 12px;
+}
+
+.detail-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+/* Forecast cards */
+.forecast-card {
+    background: #f8faff;
+    border: 1px solid #e8eeff;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.forecast-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+/* Card overrides */
+.card {
+    border-radius: 16px;
+}
+
+/* Autocomplete */
+.search-wrapper {
+    position: relative;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.autocomplete-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+    z-index: 1000;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.autocomplete-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: background 0.12s;
+}
+
+.autocomplete-item:hover,
+.autocomplete-item.active {
+    background: #f0f4ff;
+}
+
+.autocomplete-icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    color: #6c757d;
+}
+
+.autocomplete-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.autocomplete-name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #1a1a2e;
+}
+
+.autocomplete-name mark {
+    background: #fff3cd;
+    border-radius: 3px;
+    padding: 0 2px;
+    font-weight: 700;
+    color: inherit;
+}
+
+.autocomplete-sub {
+    font-size: 0.8rem;
+    color: #6c757d;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+    .temp-display {
+        font-size: 4.5rem;
+    }
+
+    .weather-icon-lg {
+        width: 64px;
+        height: 64px;
+    }
+
+    .search-section {
+        padding: 2rem 0 1.5rem;
+    }
+}
